@@ -1,0 +1,40 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Eifel · 漫游导航</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#173237;background:#f6faf9;font:14px "Microsoft YaHei UI",sans-serif}button,input{font:inherit;border:0;border-radius:12px;padding:10px 14px;background:white;color:inherit}button{cursor:pointer;box-shadow:0 2px 8px #15363914}button:hover{background:#e2f0ff}button.selected{background:#1765de;color:white}
+main{display:flex;height:100dvh}aside{width:326px;background:#fff;display:flex;flex-direction:column;z-index:3;box-shadow:4px 0 25px #16443b14}header{padding:22px 18px 10px}h1{font-size:23px;margin:0 0 16px;letter-spacing:-.7px}b{color:#1765de}input{width:100%;background:#eef3f6;outline-color:#1765de}#list{overflow:auto;flex:1;padding:0 10px}#list button{display:flex;align-items:center;text-align:left;width:100%;padding:10px;gap:12px;box-shadow:none;font-weight:bold}small{display:block;font-size:12px;font-weight:400;opacity:.76;margin-top:5px}#list canvas{border-radius:8px;width:86px;height:65px}footer{padding:12px 18px;color:#597379;font-size:12px;line-height:1.75}a{color:inherit}section{flex:1;position:relative;overflow:hidden}#map{width:100%;height:100%;touch-action:none;cursor:grab}nav,#bar,#tools,#card{position:absolute;display:flex;gap:7px;align-items:center}nav{top:14px;left:14px;right:14px;flex-wrap:wrap}#bar{bottom:12px;left:14px;background:white;border-radius:10px;padding:9px 13px;font-size:12px;max-width:calc(100% - 85px);flex-wrap:wrap}#tools{bottom:14px;right:12px;flex-direction:column}#tools button{width:46px;font-size:20px;padding:8px}#card{top:72px;left:14px;background:#066759;color:white;border-radius:16px;padding:15px 19px;box-shadow:0 4px 20px #142f3030;max-width:92%;line-height:1.5}strong{font-size:22px}#status{background:#fff;padding:10px;border-radius:12px;font-size:12px}#clear{color:#173237;padding:5px 9px}#menu{display:none}#card:empty,[hidden]{display:none!important}
+@media(max-width:850px){aside{position:absolute;height:100%;width:min(326px,84%);display:none}aside.open{display:flex}#menu{display:block}nav{top:8px;left:8px;right:8px;gap:4px}nav button,#status{font-size:12px;padding:8px}#card{top:86px;left:8px;padding:10px 12px}strong{font-size:17px}#bar{left:8px;font-size:11px}#tools button{width:36px}header{padding:12px}h1{margin-bottom:8px}}
+dialog{border:none;border-radius:16px;max-width:94vw;color:inherit;padding:15px}dialog::backdrop{background:#0b2429aa}#large{display:block;width:min(640px,80vw);max-height:62vh;object-fit:contain;margin:12px auto;border-radius:10px}#preview button{float:right}#list canvas{cursor:zoom-in}
+aside{width:374px}#list canvas{width:122px;height:82px;flex-shrink:0}#list button{gap:11px;padding:9px;font-size:15px;line-height:1.35}#list small{margin-top:3px}#list em{display:block;font:12px/1.5 "Microsoft YaHei UI";margin-top:6px;opacity:.82}
+#filters{display:flex;gap:4px;margin-top:12px}#filters button{font-size:12px;padding:7px 8px;box-shadow:none;background:#eef3f6}#filters button.selected{background:#1765de}
+#preview{max-width:min(860px,96vw)}#large{width:min(800px,82vw);max-height:58vh}#hint{max-width:620px;line-height:1.7}#credit{margin:8px 0;overflow-wrap:anywhere}#go{float:none!important;margin-top:8px}#credit a{color:#145cac}
+@media(max-width:850px){aside{width:min(370px,96%)}#list canvas{width:102px;height:68px}#filters button{padding:7px 5px}}
+#pin{display:inline-flex;align-items:center;gap:5px;font-weight:600}
+#pin svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;transform:rotate(35deg)}
+#pin.selected{background:#075e53;color:white}
+#pin.selected svg{transform:none;fill:#ffffff42}
+#pinNote{position:absolute;bottom:62px;left:12px;right:60px;border-radius:12px;padding:12px;background:#163a40;color:white}
+@media(max-width:850px){
+nav{background:#ffffffef;box-shadow:0 3px 14px #143d3920;border-radius:14px;padding:5px;right:8px;gap:2px}
+nav button,#status{padding:7px;box-shadow:none;background:transparent}
+#pin,#pip{margin-left:auto;background:#e6f0fa}
+#card{top:64px;max-width:calc(100% - 65px);pointer-events:none}
+#bar{max-width:calc(100% - 66px)}
+#tools{gap:4px;right:8px}
+#tools button{padding:6px}
+}
+@media(max-width:409px){
+#status{order:6;width:100%;padding:2px 8px}
+#card{top:84px}
+}
+</style>
+<main id="app"><aside id="panel"><header><h1><b>➤</b> Eifel　漫游导航</h1><input id="search" placeholder="搜索地点或德文名称"><div id="filters"></div></header><div id="list"></div><footer>点击图片放大，右键换图。点击地名导航。现实公路仅供参考，游戏边界及封路可能不同。<br>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors · ODbL</a></footer></aside>
+<section><canvas id="map"></canvas>
+<nav><button id="menu">☰ 地点</button><span id="status">正在连接</span><button id="scan" title="停车后切回游戏，打开世界地图并露出玩家箭头和黄色北环">识别地图</button><button id="pin" hidden aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3H18V6L16 7V12L20 15V16H4V15L8 12V7L6 6ZM12 16V23"/></svg><span id="pinText">置顶</span></button><button id="pip">置顶小窗</button></nav>
+<div id="pinNote" hidden role="status"></div>
+<div id="card"></div><div id="tools"><button id="plus">＋</button><button id="minus">−</button><button id="overview" title="全览">⛶</button><button id="follow" title="跟车">◎</button></div>
+<div id="bar"><span id="detail"></span><button id="clear" hidden>结束</button></div>
+</section><dialog id="preview"><form method="dialog"><button>关闭</button></form><strong id="legend"></strong><img id="large" alt="地点照片"><div id="hint"></div><small id="credit"></small><button class="selected" id="go">导航到这里</button></dialog></main>
+<script src="roads.js"></script><script src="nav.js"></script><script src="ring.js"></script><script src="locate.js"></script><script src="buildings.js"></script><script src="ui.js"></script></html>
+
+
+
